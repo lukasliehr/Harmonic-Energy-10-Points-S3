@@ -24,25 +24,26 @@ charge in $\mathbb{R}^4$ is proportional to $1/r^2$.
 
 In what follows, $P$ and $Q$ are the following two configurations.
 
-* **The Petersen configuration $P$.** Let $v_0,\ldots,v_4$ be the vertices of a regular simplex in
-  $\mathbb{R}^4$ with centre $0$. The configuration $P$ consists of the ten points
+**The Petersen configuration $P$.** Let $v_0,\ldots,v_4$ be the vertices of a regular simplex in
+$\mathbb{R}^4$ with centre $0$. The configuration $P$ consists of the ten points
 
-  ```math
-  \frac{v_i+v_j}{\lVert v_i+v_j\rVert},\qquad 0\le i\lt j\le 4,
-  ```
+```math
+\frac{v_i+v_j}{\lVert v_i+v_j\rVert},\qquad 0\le i\lt j\le 4,
+```
 
-  one point in the direction of the midpoint of every edge of the simplex. Two points of $P$ have
-  the inner product $-\frac23$ if their edges have no common vertex, and $\frac16$ otherwise. The
-  15 pairs with the inner product $-\frac23$ are the edges of the Petersen graph.
-* **Two orthogonal pentagons $Q$.** The configuration $Q$ consists of the ten points
+one point in the direction of the midpoint of every edge of the simplex. Two points of $P$ have
+the inner product $-\frac23$ if their edges have no common vertex, and $\frac16$ otherwise. The
+15 pairs with the inner product $-\frac23$ are the edges of the Petersen graph.
 
-  ```math
-  \Bigl(\cos\tfrac{2\pi k}{5},\ \sin\tfrac{2\pi k}{5},\ 0,\ 0\Bigr)\quad\text{and}\quad
-  \Bigl(0,\ 0,\ \cos\tfrac{2\pi k}{5},\ \sin\tfrac{2\pi k}{5}\Bigr),\qquad k=0,\ldots,4:
-  ```
+**Two orthogonal pentagons $Q$.** The configuration $Q$ consists of the ten points
 
-  a regular pentagon on a great circle, and a regular pentagon on the great circle of the
-  orthogonal plane.
+```math
+\Bigl(\cos\tfrac{2\pi k}{5},\ \sin\tfrac{2\pi k}{5},\ 0,\ 0\Bigr)\quad\text{and}\quad
+\Bigl(0,\ 0,\ \cos\tfrac{2\pi k}{5},\ \sin\tfrac{2\pi k}{5}\Bigr),\qquad k=0,\ldots,4:
+```
+
+a regular pentagon on a great circle, and a regular pentagon on the great circle of the
+orthogonal plane.
 
 ## Formalized theorem
 
