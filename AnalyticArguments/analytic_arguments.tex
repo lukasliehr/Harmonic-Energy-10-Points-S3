@@ -1,0 +1,613 @@
+\documentclass[reqno,a4paper,11pt]{amsart}
+
+\addtolength{\hoffset}{-0.6cm}
+\addtolength{\textwidth}{1.2cm}
+
+\numberwithin{equation}{section}
+
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath, amsthm, amssymb}
+\usepackage{mathtools}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\usepackage{booktabs}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+
+\emergencystretch=2em
+
+\def\R{{\mathbb R}}
+\def\C{{\mathbb C}}
+\def\Z{{\mathbb Z}}
+\def\N{{\mathbb N}}
+\newcommand{\Sph}{\mathbb{S}}
+\newcommand{\lean}[1]{\texttt{#1}}
+% a file name or a path, which is broken after a slash only
+\makeatletter
+\DeclareRobustCommand{\file}[1]{\file@split#1/\@nil}
+\def\file@split#1/#2\@nil{\def\file@a{#2}\def\file@b{/}%
+  \ifx\file@a\@empty \mbox{\nolinkurl{#1}}%
+  \else \mbox{\nolinkurl{#1/}}\ifx\file@a\file@b \else \penalty200 \file@split#2\@nil\fi\fi}
+\makeatother
+\DeclareMathOperator{\tr}{tr}
+
+\begin{document}
+
+\title[The harmonic energy of ten points on the three-sphere]{The minimal harmonic energy of ten points\\ on the three-sphere: the arguments of the proof}
+
+\date{November 2026}
+
+\begin{abstract}
+This note accompanies the Lean verification of the minimal harmonic energy of ten points on the sphere $\Sph^3$. It states the theorem, the statements that the proof takes from its certificates, and the analytic arguments that lead from these statements to the theorem. All of it is verified in Lean; the note names the theorems of Lean that correspond to its statements.
+\end{abstract}
+
+\maketitle
+
+\section{The theorem}\label{sec:theorem}
+
+A \emph{configuration} is a family $x = (x_0, \dots, x_9)$ of ten points of $\R^4$; as in the Lean files, the labels of the points are $0, \dots, 9$. If its points are distinct, then
+$$
+E(x) = \sum_{i<j} \frac{1}{|x_i - x_j|^2}
+$$
+is its \emph{harmonic energy}. Up to a constant factor, the function $x \mapsto |x|^{-2}$ is the fundamental solution of the Laplace equation on $\R^4$. Hence $E(x)$ is the electrostatic energy of ten unit charges at the points of $x$. We ask for the configurations of distinct points of the unit sphere $\Sph^3 \subseteq \R^4$ with the least harmonic energy. Throughout, the \emph{energy} of a configuration is its harmonic energy. The answer consists of two configurations.
+
+\emph{The Petersen configuration} $P^* = (p_0, \dots, p_9)$. The five points
+\begin{gather*}
+v_0 = \bigl( 1, 1, 1, -\tfrac{1}{\sqrt 5} \bigr), \qquad v_1 = \bigl( 1, -1, -1, -\tfrac{1}{\sqrt 5} \bigr), \qquad v_2 = \bigl( -1, 1, -1, -\tfrac{1}{\sqrt 5} \bigr), \\
+v_3 = \bigl( -1, -1, 1, -\tfrac{1}{\sqrt 5} \bigr), \qquad v_4 = \bigl( 0, 0, 0, \tfrac{4}{\sqrt 5} \bigr)
+\end{gather*}
+are the vertices of a regular simplex of $\R^4$ with the centre $0$. The simplex has ten edges, and the configuration has one point for each of them: the point $(v_a + v_b) / |v_a + v_b|$ of the sphere in the direction of the midpoint of the edge with the vertices $v_a$ and $v_b$. The points $p_0, \dots, p_9$ belong to the edges $ab = 01, 02, 03, 04, 12, 13, 14, 23, 24, 34$, in this order. Two points of $P^*$ have the inner product $-\tfrac23$ if their edges have no common vertex, and $\tfrac16$ otherwise. The graph on the ten edges of the simplex in which two edges without a common vertex are joined is the Petersen graph; it has fifteen edges.
+
+\emph{The two orthogonal pentagons} $Q^* = (q_0, \dots, q_9)$. Its points are
+\begin{align*}
+q_k &= \Big( \cos \frac{2 \pi k}{5}, \ \sin \frac{2 \pi k}{5}, \ 0, \ 0 \Big), & k &= 0, \dots, 4, \\
+q_k &= \Big( 0, \ 0, \ \cos \frac{2 \pi k}{5}, \ \sin \frac{2 \pi k}{5} \Big), & k &= 5, \dots, 9:
+\end{align*}
+a regular pentagon on a great circle, and a regular pentagon on the great circle of the orthogonal plane.
+
+\begin{theorem}[The minimal harmonic energy of $10$ points on $\Sph^3$]\label{thm:harmonic10}
+Each of the configurations $P^*$ and $Q^*$ consists of ten distinct points of the unit sphere of $\R^4$, and $E(P^*) = E(Q^*) = \tfrac{45}{2}$. The configuration $P^*$ does not arise from $Q^*$ by an orthogonal map and a relabelling of the points: there are no orthogonal matrix $U$ and permutation $\sigma$ of $\{0, \dots, 9\}$ with $p_i = U q_{\sigma(i)}$ for all $i$. Let $x_0, \dots, x_9$ be distinct points of the unit sphere of $\R^4$. Then
+$$
+E(x) \geq \frac{45}{2} ,
+$$
+and equality holds if and only if there are an orthogonal matrix $U$ and a permutation $\sigma$ of $\{0, \dots, 9\}$ such that $x_i = U p_{\sigma(i)}$ for all $i$, or such that $x_i = U q_{\sigma(i)}$ for all $i$.
+\end{theorem}
+
+So the least harmonic energy of ten points on the three-sphere is $\tfrac{45}{2}$, and up to orthogonal maps and relabelling there are exactly two minimizers.
+
+{\sloppy In Lean the theorem is \lean{Harmonic10S3.harmonic\_energy\_10\_points\_S3}. The file \file{Showcase.lean} states it with Mathlib alone: the Euclidean space $\R^4$ with its norm, finite sums, the square root, the cosine and the sine, linear isometries and permutations. The file \file{Showcase_WithProofs.lean} contains the same statement with its proof. The library states the theorem with coordinates, as the proposition \lean{S3N10.Harmonic10} of the file \file{LeanCode/S3N10/Statement.lean}. There the points of $P^*$ are written out: with $\alpha = \sqrt{5/6}$ and $\eta = \sqrt{1/6}$ they are the six points $(\pm \alpha, 0, 0, -\eta)$, $(0, \pm \alpha, 0, -\eta)$, $(0, 0, \pm \alpha, -\eta)$ and the four points $(\pm \tfrac{\alpha}{2}, \pm \tfrac{\alpha}{2}, \pm \tfrac{\alpha}{2}, \tfrac{3 \eta}{2})$ with an even number of signs $-$. The theorem \lean{N10Cert.harmonic10} is a proof of this proposition, and \file{Showcase_WithProofs.lean} passes from it to the form of \file{Showcase.lean}. These theorems depend on the three standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound} only.\par}
+
+\emph{The structure of the proof.} Let $f(t) = 1/(2-2t)$. For a configuration $x$ of distinct points of $\Sph^3$ we write $t_{ij} = \langle x_i, x_j \rangle$, so that $|x_i - x_j|^2 = 2 - 2 t_{ij}$ and $E(x) = \sum_{i<j} f(t_{ij})$. Let
+$$
+T = \tfrac{57}{100}, \qquad \theta = -\tfrac{39}{50} .
+$$
+The proof is a proof by exclusion. A linear programming bound shows that $E(x) \leq \tfrac{45}{2}$ implies $t_{ij} < T$ for all $i \neq j$. A pair of points with an inner product of at most $\theta$ is \emph{deep}. The configurations with $t_{ij} < T$ are divided into $82$ cells by their most negative inner products and by the graph of their deep pairs. For $80$ cells, certificates of three-point bounds show $E > \tfrac{45}{2}$. The two other cells, P and Q, contain the two minimizers. Their certificates bound a penalty, which measures the deviations of the inner products from the values that they have in the minimizer, by the excess of the energy over $\tfrac{45}{2}$ and a small number. In each of the two cells an argument on the matrix of the inner products then shows that a configuration with $E \leq \tfrac{45}{2}$ has, after a relabelling, nearly the inner products of the minimizer. A local theorem shows $E \geq \tfrac{45}{2}$ for such configurations, with equality only for the inner products of the minimizer, and a configuration with these inner products arises from the minimizer by an orthogonal map.
+
+The proof has a computational part and an analytic part. The computational part consists of four statements, (C1) to (C4), each of which is established by certificates: finite data, on which the kernel of Lean evaluates a checker whose soundness is a theorem of Lean, or which enter a proof in Lean directly. Section \ref{sec:computational} contains these statements. Section \ref{sec:analytic} contains the analytic arguments, the statements (A1) to (A10), which lead from them to Theorem \ref{thm:harmonic10}. Section \ref{sec:lean} lists the parts of the proof in Lean.
+
+\section{The computational statements}\label{sec:computational}
+
+Table \ref{tab:s3n10} lists the computational statements in the order of the proof, with their theorems in Lean. The statements (C2) and (C3) concern certificates of the typed three-point bound with pair types. We state this bound as a theorem about points of $\Sph^3$ (Theorem \ref{thm:typed}), and we describe the data of a certificate and what the kernel checks. The statement (C4) concerns certificates of positive definiteness (Section \ref{sec:psd}).
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lp{0.52\textwidth}p{0.34\textwidth}@{}}
+\toprule
+ & computational statement & Lean \\
+\midrule
+(C1) & separation: $E(x) \leq \tfrac{45}{2}$ implies $t_{ij} < T$ & \lean{S3N10.separation} \\
+(C2) & every configuration of one of the $80$ cells S$_0$, S$_1$, S$_2$, K, E$_\gamma$ and X has an energy above $\tfrac{45}{2}$ & \lean{N10Cert.S0.excl}, \lean{S1.excl},\newline \lean{S2.excl}, \lean{K13.excl}, \lean{X.excl},\newline \lean{exclE} \\
+(C3) & the penalty is at most \mbox{$100 \, (E - \tfrac{45}{2}) + \tfrac{1}{82000}$} in the cell P and at most \mbox{$E - \tfrac{45}{2} + \tfrac{3}{25000000}$} in the cell Q & \lean{N10Cert.P.core}, \lean{Q.core} \\
+(C4) & three quadratic forms in the entries of a matrix of order ten are nonnegative & \lean{N10Cert.nonnegP}, \lean{nonnegQlo}, \lean{nonnegQhi} \\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The computational statements of the proof of Theorem \ref{thm:harmonic10}. The file \file{LeanCode/S3N10/Separation.lean} contains the certificate of (C1); those of (C2), (C3) and (C4) are the modules of the folder \file{Certificates/}.}\label{tab:s3n10}
+\end{table}
+
+\subsection{Separation}\label{sec:s3n10sep}
+
+The statement (C1) is a linear programming bound in the sense of Delsarte and Yudin. Let $U_0 = 1$, $U_1(t) = 2t$, $U_2(t) = 4t^2 - 1$, $U_3(t) = 8t^3 - 4t$ and $U_6(t) = 64 t^6 - 80 t^4 + 24 t^2 - 1$ be Chebyshev polynomials of the second kind. Up to positive factors they are Gegenbauer polynomials of the sphere $\Sph^3$.
+
+\begin{theorem}[Linear programming bound with a marked pair]\label{thm:lpmarked}
+Let $g = g_0 U_0 + g_1 U_1 + g_2 U_2 + g_3 U_3 + g_6 U_6$ with real numbers $g_0$ and $g_1, g_2, g_3, g_6 \geq 0$, and let $\chi, T \in \R$. Suppose that $(2-2t) \, g(t) \leq 1$ for all $t \in [-1,1]$ and that $(2-2t) \, (g(t) + \chi) \leq 1$ for all $t \in [T,1]$. Let $x_1, \dots, x_n \in \Sph^3$ be distinct points such that $\langle x_i, x_j \rangle \geq T$ for some $i \neq j$. Then
+$$
+\sum_{i<j} \frac{1}{|x_i - x_j|^2} \;\geq\; \frac{n^2 g_0 - n \, g(1)}{2} + \chi .
+$$
+\end{theorem}
+
+For $g_6 = 0$ this is the theorem \lean{CAP.LP.lp\_marked} (\file{LeanCode/CAP/Schema/LP/Sphere3.lean}). With the kernel $U_6$, Lean proves it for the numbers of the certificate below (\lean{S3N10.lp\_marked6}, \file{LeanCode/S3N10/Separation.lean}). The proof uses that the kernels $U_k$ are positive definite on $\Sph^3$: $\sum_{i,j} U_k(\langle x_i, x_j \rangle) \geq 0$ for $k = 1, 2, 3, 6$. For $k \leq 3$ this is proved by sums of squares. For vectors $a, b \in \R^4$ let $A = \langle a, b \rangle$ and $W = |a|^2 |b|^2$. The forms $2A$, $4A^2 - W$ and $8A^3 - 4AW$ agree with $U_1$, $U_2$, $U_3$ at unit vectors, and each of them is a sum $\sum_m c_m \, h_m(a) \, h_m(b)$ with numbers $c_m > 0$ and polynomials $h_m$ in four variables; in Lean each of the three identities is proved by the tactic \texttt{ring} (\file{LeanCode/CAP/Schema/LP/Gegenbauer4.lean}). For $k = 6$ the proof is the addition formula of $U_6$ for a pole: for all real numbers $u, v, t$,
+$$
+U_6(t) = \sum_{m=0}^{6} \varrho_m \, C_m(u) \, C_m(v) \, R_m(u,v,t)
+$$
+with positive rational numbers $\varrho_m$, with polynomials $C_m$ of degree $6 - m$, which are multiples of the Gegenbauer polynomials $C^{(m+1)}_{6-m}$, and with the kernels $R_m = m! \, Q_m$ of Section \ref{sec:typed}; for example $\varrho_0 = \tfrac17$ and $C_0 = U_6$. The tactic \texttt{ring} verifies this identity (\lean{S3N10.U6\_add}). For a unit vector $e$, the pole, the matrix with the entries $R_m(\langle e, x_i \rangle, \langle e, x_j \rangle, \langle x_i, x_j \rangle)$ is positive semidefinite (Section \ref{sec:typed}), and the sum of the kernel $U_6$ is a sum of seven quadratic forms of such matrices (\lean{S3N10.M6\_nonneg}). With the sum of the kernels the proof is the usual one: the sum of $g$ over all pairs of indices is at least $n^2 g_0$, its diagonal is $n \, g(1)$, every pair of distinct points satisfies $g \leq f$, and the marked pair satisfies $g + \chi \leq f$.
+
+\emph{The certificate.} The certificate consists of the numbers
+\begin{gather*}
+g_0 = \tfrac{10618564047083941}{17179869184000000}, \qquad g_1 = \tfrac{345155379865}{2^{40}}, \qquad g_2 = \tfrac{394181465773}{3 \cdot 2^{40}}, \\
+g_3 = \tfrac{28646253585}{2^{40}}, \qquad g_6 = \tfrac{6003421427}{7 \cdot 2^{40}}, \qquad \chi = \tfrac{333}{2000},
+\end{gather*}
+and of two certificates for the polynomials $h = 1 - (2-2t) g$ and $h_\chi = 1 - (2-2t)(g + \chi)$ of degree seven. Both are data of a few numbers, and we use no checker for the kernel. For $h$ it is a subdivision of $[-1, 1]$ into the fifteen intervals with the ends
+$$
+-1, \ -\tfrac34, \ -\tfrac{47}{64}, \ -\tfrac{23}{32}, \ -\tfrac{11}{16}, \ -\tfrac58, \ -\tfrac12, \ 0, \ \tfrac18, \ \tfrac{17}{128}, \ \tfrac{9}{64}, \ \tfrac{5}{32}, \ \tfrac{3}{16}, \ \tfrac14, \ \tfrac12, \ 1,
+$$
+and for each interval $[\alpha, \beta]$ the list of the eight coefficients of a positive multiple of $h$ in the Bernstein polynomials $(t - \alpha)^k (\beta - t)^{7-k}$ of the interval, which are positive. For $h_\chi$ it is the list of the eight coefficients of a positive multiple of $h_\chi$ in the Bernstein polynomials $(100t - 57)^k (100 - 100t)^{7-k}$ of the interval $[T, 1]$, which are positive. The tactic \texttt{ring} verifies these sixteen identities, and the two inequalities follow (\lean{S3N10.sep\_h\_nonneg}, \lean{S3N10.sep\_hchi\_nonneg}). Theorem \ref{thm:lpmarked} with $n = 10$ then gives the bound $\tfrac{77309780735238919}{3435973836800000} = 22.5001\ldots$ for a configuration with a pair of inner product at least $T$, and this number exceeds $\tfrac{45}{2}$.
+
+\begin{theorem}[Separation, (C1)]\label{thm:separation}
+Let $x_0, \dots, x_9 \in \Sph^3$ be distinct points with $\sum_{i<j} |x_i - x_j|^{-2} \leq \tfrac{45}{2}$. Then $\langle x_i, x_j \rangle < \tfrac{57}{100}$ for all $i \neq j$.
+\end{theorem}
+
+This is the theorem \lean{S3N10.separation} (\file{LeanCode/S3N10/Separation.lean}).
+
+\subsection{The typed three-point bound with pair types}\label{sec:typed}
+
+A certificate of the typed three-point bound divides the ten points into \emph{classes} and the pairs of points into \emph{pair types}; the type of a pair determines the classes of its two points. Two pairs of points with the same classes may have different types, and then they may have different intervals for their inner products: for example a deep pair and a pair that is not deep. The certificate contains
+\begin{itemize}
+    \item a number $K \leq 8$, the largest degree of the kernels;
+    \item for every pair type $\tau$ the classes $a_\tau$, $b_\tau$ of its two points, an interval $I_\tau = [\alpha_\tau, \beta_\tau]$ with rational ends and $\alpha_\tau < \beta_\tau < 1$, which is to contain the inner products of the pairs of this type, and a polynomial $q_\tau$ in one variable, the \emph{penalty}, which may be zero;
+    \item for every class $r$, the \emph{root class}, and every $0 \leq k \leq K$ an integer matrix $L^r_k$, whose rows are indexed by the pairs $(\tau, i)$ of a pair type $\tau$ and an index $i \geq 0$;
+    \item a number $n_s \geq 1$ of \emph{shares}; for every pair type $\tau$ the \emph{multiplicities} $m_{\tau,\nu}$ of its shares $\nu = 0, \dots, n_s - 1$, which are natural numbers with $m_{\tau,0} \geq 1$, and for $\nu \geq 1$ a polynomial $\psi_{\tau,\nu}$ in one variable, the \emph{free share} $\nu$ of the pair type;
+    \item a list of \emph{patterns}; a pattern $p$ consists of three classes $a, b, c$, of three pair types $\tau_1, \tau_2, \tau_3$, of three indices $\nu_1, \nu_2, \nu_3$ of shares, and of a number $c_p$.
+\end{itemize}
+A pattern describes an ordered triple of points $(x, y, z)$: the classes of the three points, the types of the pairs $xy$, $xz$, $yz$, and the shares of these three pairs in the triple.
+
+The matrix $F^r_k = 2^{-80} \, L^r_k (L^r_k)^T$ is the \emph{block} of the root class $r$ and of $k$; it is positive semidefinite by its form. Let $Q_k = R_k / k!$ with the polynomials $R_0 = 1$, $R_1 = A$, $R_{k+1} = (2k+1) A R_k - k^2 W R_{k-1}$ in $A = t - uv$ and $W = (1-u^2)(1-v^2)$. For a pair type $\tau$ let $p^{\tau}_i = T_i \circ \xi_\tau$, where $T_i$ is the Chebyshev polynomial of the first kind and $\xi_\tau$ is the affine function that maps $I_\tau$ onto $[-1,1]$; the free shares of $\tau$ are combinations of the functions $p^\tau_i$ with $i \geq 1$. The \emph{rooted form} of the root class $r$ for the pair types $\tau$ and $\tau'$ is
+$$
+s_{r;\tau\tau'}(u,v,t) = \sum_{k=0}^{K} Q_k(u,v,t) \sum_{i,j} F^r_k\big[(\tau,i),(\tau',j)\big] \, p^{\tau}_i(u) \, p^{\tau'}_j(v) .
+$$
+For a point $x$ of the class $r$, the root, and points $y$, $z$ such that the pairs $xy$ and $xz$ have the types $\tau$ and $\tau'$, it is evaluated at $u = \langle x, y \rangle$, $v = \langle x, z \rangle$, $t = \langle y, z \rangle$. The share $0$ of a pair type $\tau$, its \emph{residual share} $\psi_{\tau,0}$, is defined by the \emph{share equation}
+\begin{equation}\label{eq:shareeq}
+\sum_{\nu = 0}^{n_s - 1} m_{\tau,\nu} \, \psi_{\tau,\nu}(w) = f(w) - q_{\tau}(w) - s_{a_\tau;\tau\tau}(w,w,1) - s_{b_\tau;\tau\tau}(w,w,1) .
+\end{equation}
+The \emph{slack} of the pattern $p$ is
+\begin{align*}
+\lambda_{p}(u,v,t) = {} & \psi_{\tau_1,\nu_1}(u) + \psi_{\tau_2,\nu_2}(v) + \psi_{\tau_3,\nu_3}(t) \\
+& - 2 \, \big( s_{a;\tau_1\tau_2}(u,v,t) + s_{b;\tau_1\tau_3}(u,t,v) + s_{c;\tau_2\tau_3}(v,t,u) \big) ,
+\end{align*}
+and its \emph{domain} is
+$$
+D_{p} = \big\{ (u,v,t) \in I_{\tau_1} \times I_{\tau_2} \times I_{\tau_3} \; : \; 1 + 2uvt - u^2 - v^2 - t^2 \geq 0 \big\} .
+$$
+
+A certificate comes with the data of the ten labels (\lean{S3N10.Lab}): a class for every label, a pair type $\tau_{ij} = \tau_{ji}$ for every pair of labels, an index $\nu_{ij \to k} = \nu_{ji \to k}$ of a share for every pair $ij$ and every third label $k$, and a pattern $\pi_{ijk}$ for every triple of labels, which does not depend on the order of $i, j, k$. These data \emph{fit} the certificate if
+\begin{itemize}
+    \item the classes of the labels $i$ and $j$ are the two classes of the pair type $\tau_{ij}$;
+    \item for every pair $ij$ and every index $\nu$, exactly $m_{\tau_{ij},\nu}$ of the eight third labels $k$ have $\nu_{ij \to k} = \nu$;
+    \item every triple has an ordering $(i, j, k)$ for which the pattern $\pi_{ijk}$ consists of the classes of $i, j, k$, of the pair types $\tau_{ij}, \tau_{ik}, \tau_{jk}$, and of the indices $\nu_{ij \to k}, \nu_{ik \to j}, \nu_{jk \to i}$.
+\end{itemize}
+
+\begin{theorem}[Typed three-point bound with pair types]\label{thm:typed}
+Suppose that the data of the labels fit the certificate and that $\lambda_{p} \geq c_{p}$ on $D_{p}$ for every pattern $p$ of the certificate. Let $x_0, \dots, x_9 \in \Sph^3$ be points such that $\langle x_i, x_j \rangle \in I_{\tau_{ij}}$ for all $i \neq j$. Then
+$$
+\sum_{i<j} \Big( f\big(\langle x_i, x_j \rangle\big) - q_{\tau_{ij}}\big(\langle x_i, x_j \rangle\big) \Big) \;\geq\; \sum_{i<j<k} c_{\pi_{ijk}} .
+$$
+\end{theorem}
+
+This is the theorem \lean{S3N10.cell\_bound} (\file{LeanCode/S3N10/Typed.lean}). The kernel evaluates the test that the data of the labels fit and the general tests of the certificate (\lean{S3N10.labOk}, \lean{S3N10.certOk}). The proof has three parts, the three hypotheses of a summation over the indices of the points (\lean{CAP.Wsos.typed\_sum}).
+\begin{itemize}
+    \item \emph{The rooted forms are positive} (\lean{S3N10.sform\_sum\_nonneg}). For a root $x_i$ of the class $r$ the sum
+    $$
+    \sum_{j,k \neq i} s_{r; \tau_{ij} \tau_{ik}}\big(\langle x_i, x_j \rangle, \langle x_i, x_k \rangle, \langle x_j, x_k \rangle\big)
+    $$
+    over all pairs of the other points, the pairs with $j = k$ included, is nonnegative. Let $y_j = x_j - \langle x_i, x_j \rangle x_i$. These vectors lie in the orthogonal complement of $x_i$, which has an orthonormal basis of three vectors, and $A = \langle y_j, y_k \rangle$, $W = |y_j|^2 |y_k|^2$ at the three inner products. For vectors $a, b \in \R^3$ with $A = \langle a, b \rangle$ and $W = |a|^2 |b|^2$ the number $R_k$ is $k! \, |a|^k |b|^k P_k(\cos \angle(a,b))$ with the Legendre polynomial $P_k$, and by the addition theorem of the spherical harmonics it is a combination, with positive coefficients, of products $h(a) h(b)$ of $2k+1$ harmonic polynomials $h$. For $k \leq 8$ these identities are written out in \file{LeanCode/CAP/Wsos/Legendre.lean}, and each of them is proved by the tactic \texttt{ring}. Hence the matrix with the entries $R_k(\langle y_j, y_k \rangle, |y_j|^2 |y_k|^2)$ is positive semidefinite (\lean{CAP.Wsos.qV\_quad\_nonneg}), and with $F^r_k = 2^{-80} L L^T$ the sum is a sum of quadratic forms of these matrices. The coefficient of a point $x_j$ in such a form depends on the point through the type $\tau_{ij}$ of its pair with the root.
+    \item \emph{The share equation at points} (\lean{S3N10.share\_eq}, \lean{S3N10.sum\_third}). For $i \neq j$ the sum of the shares $\psi_{\tau_{ij}, \nu_{ij \to k}}(\langle x_i, x_j \rangle)$ over the eight further points $x_k$ is the left-hand side of \eqref{eq:shareeq}, since $m_{\tau_{ij},\nu}$ is the number of the further points with the index $\nu$. On the right-hand side, $s_{a;\tau\tau}(w,w,1)$ is the rooted form of the root $x_i$ at the pair $(x_j, x_j)$: at $(w, w, 1)$ one has $W = A^2$ and $Q_k = A^k$.
+    \item \emph{The inequality of the patterns.} For the ordering of three points that has the data of their pattern it is the hypothesis, because the Gram determinant $1 + 2uvt - u^2 - v^2 - t^2$ of three unit vectors is nonnegative (\lean{S3N10.gram3\_nonneg}). The slack at three points is symmetric in the points, since the blocks are symmetric.
+\end{itemize}
+The summation adds the inequalities of all triples of distinct points, replaces the shares by the share equation and removes the rooted forms by their positivity.
+
+\subsection{The inequality of a pattern}\label{sec:pattern}
+
+The hypothesis of Theorem \ref{thm:typed} is an inequality between functions of three variables for every pattern. We describe how the kernel of Lean verifies it. All data are integers.
+
+\emph{The polynomial of a pattern.} Let $q_0$ be a common denominator of the ends of the intervals, and write $q_0 \, \alpha_{\tau} = l_{\tau}$ and $q_0 \, (\beta_{\tau} - \alpha_{\tau}) = \omega_{\tau}$. For a pattern $p$ with the pair types $\tau_1, \tau_2, \tau_3$ we use the \emph{local coordinates} $s = (s_1, s_2, s_3) \in [0,1]^3$ of its box:
+$$
+q_0 u = l_{\tau_1} + \omega_{\tau_1} s_1, \qquad q_0 v = l_{\tau_2} + \omega_{\tau_2} s_2, \qquad q_0 t = l_{\tau_3} + \omega_{\tau_3} s_3 .
+$$
+Let $d_w = q_0 - q_0 w$ and $D = d_u d_v d_t$, which is positive on the box. The blocks carry the denominator $2^{80}$, the kernel $Q_k$ the denominator $k! \, q_0^{2k}$, the coefficients of the free shares the denominator $2^{40}$, and the penalties, as polynomials in $q_0 w$, a common denominator $\delta$; every multiplicity $m_{\tau,0}$ of a residual share divides $840$. With $S = K! \, q_0^{2K} \cdot 2^{80} \cdot 840 \cdot \delta$,
+\begin{equation}\label{eq:H}
+H(s) = 2 \, S \, D \, \big( \lambda_{p}(u,v,t) - c_{p} \big)
+\end{equation}
+is a polynomial in $s$ with integer coefficients, where $c_{p}$ is a multiple of $2^{-40}$. The \emph{constraint} of the pattern is the polynomial
+$$
+\Gamma(s) = - q_0^3 \, \big( 1 + 2uvt - u^2 - v^2 - t^2 \big) \, D ,
+$$
+which is at most $0$ exactly at the points of the box that belong to the domain $D_{p}$. So the inequality of the pattern follows from the statement
+\begin{equation}\label{eq:pathold}
+\text{for all } s \in [0,1]^3: \qquad \Gamma(s) \leq 0 \;\Longrightarrow\; H(s) \geq 0 .
+\end{equation}
+
+\emph{One program, several readings.} The checker contains one program that computes $H$ from the data of the certificate by sums, differences, products and natural constants: the variables $q_0 w$ and $d_w$, the Chebyshev polynomials of the local coordinates and the kernels by their recurrences, the rooted forms, the penalties and the shares (\lean{S3N10.slackA}, \file{LeanCode/S3N10/Kernel.lean}). The program is written for an arbitrary type with these four operations, and it is used with four such types. The check of a pattern has parameters, among them a number $n$ and the widths $W$ and $V$ of the slots below.
+\begin{itemize}
+    \item \emph{Numbers that stand for polynomials.} A polynomial in $s$ of degree at most $n$ in each variable is one natural number: with $m = n + 1$, the coefficient of $s_1^{e_1} s_2^{e_2} s_3^{e_3}$ stands at the slot $e_1 + m e_2 + m^2 e_3$ of width $W$ bits, and all arithmetic is modulo $2^M$ with $M = W m^3$. The program is run with $s_1 = 2^W$, $s_2 = 2^{Wm}$, $s_3 = 2^{Wm^2}$; this is what the kernel evaluates, and the result is the number of $H$.
+    \item \emph{Bounds.} With natural numbers and with sums in the place of differences the program yields a bound for the sum of the absolute values of the coefficients of $H$; with the operations $\max$ and $+$ it yields bounds for the degrees of $H$ in the three variables. The checker tests that these degrees are at most $n$ and that the bound is below $2^{a-1}$ for a number $a < W$, so that the slots do not overflow.
+    \item \emph{Real numbers.} With real numbers the program yields the value $H(s)$, and \eqref{eq:H} is an identity between real numbers (\lean{S3N10.slackA\_eq}).
+\end{itemize}
+One theorem relates the four readings: a relation between two types that is compatible with the four operations is compatible with the program (\file{LeanCode/S3N10/Hom.lean}, \file{LeanCode/S3N10/Reading.lean}). The same holds for the constraint $\Gamma$ (\lean{S3N10.gramA}, \lean{S3N10.gramA\_eq}).
+
+\emph{Bernstein arrays.} For a box $B \subseteq [0,1]^3$ a polynomial of degree at most $n$ in each variable is a combination of the products of three Bernstein polynomials of the coordinates of $B$, which are nonnegative on $B$. The checker of the library (\file{LeanCode/CAP/Subdivision/}) computes arrays of $m^3$ natural numbers that are, up to a common positive factor and an offset, lower bounds for these coefficients; an array is again one natural number, with slots of $V$ bits. Let $2^{\rho}$ and $2^{\rho'}$ be the units in which the checker rounds the coefficients of $H$ and of $\Gamma$ down; since the monomials are nonnegative on $[0,1]^3$, this replaces $H$ and $\Gamma$ by polynomials that are not larger there. The certificate of a pattern contains the arrays $X_0$ of $H$ and $Y_0$ of $\Gamma$ for the box $[0,1]^3$, and the check \lean{S3N10.rootChk} verifies that they are the arrays that the checker computes from the data of the certificate.
+
+\emph{Trees.} The certificate of \eqref{eq:pathold} is a binary tree of bisections of the box $[0,1]^3$ (\lean{N14.Box.go}, \file{LeanCode/N14/Box/Kernel.lean}). At a bisection the checker passes from the arrays $X$, $Y$ of a box to those of its two halves, by the algorithm of de Casteljau with integers, rounding down. A leaf is of one of three kinds.
+\begin{itemize}
+    \item The entries of $X$ show that the coefficients of $H$ are nonnegative: then $H \geq 0$ on the box.
+    \item With a natural number $\mu$, the \emph{multiplier}, the entries of $X + \mu Y$ show that the coefficients of $H + \mu' \Gamma$ are nonnegative for a number $\mu' \geq 0$: then $H \geq - \mu' \Gamma \geq 0$ at the points of the box with $\Gamma \leq 0$.
+    \item The entries of $Y$ show that the coefficients of $\Gamma$ are positive: then no point of the box satisfies $\Gamma \leq 0$.
+\end{itemize}
+{\sloppy If the checker accepts the tree for the arrays $X_0$, $Y_0$, then \eqref{eq:pathold} holds (\lean{N14.Box.go\_sound}, \lean{S3N10.patHolds\_of}), and the inequality of the pattern follows (\lean{S3N10.slackHolds\_of}).\par}
+
+\emph{Parts of a tree.} The kernel keeps every intermediate array of an evaluation. A tree is therefore cut into parts, and each part is checked by an evaluation of its own: the check \lean{S3N10.partOk} computes the arrays of a node from $X_0$ and $Y_0$ along the path of bisections from the root and accepts the subtree below this node. The parts are combined by the theorems \lean{S3N10.part\_good} and \lean{S3N10.split\_walk} (\file{LeanCode/S3N10/Tree.lean}).
+
+The search for the trees and the multipliers uses the same integer arithmetic as the checker; it is not part of the proof. No floating-point number enters a check.
+
+\subsection{The certificates of the cells}\label{sec:cells-cert}
+
+A \emph{cell} consists of an interval for every pair of labels. A labelled configuration of ten points of $\Sph^3$ \emph{lies in the cell} if the inner product of every two of its points lies in the interval of their pair (\lean{S3N10.InCell}). The proof has $82$ cells, those of Table \ref{tab:cells}: three \emph{slabs}, the cell K, the cells E$_\gamma$ of $75$ graphs $\gamma$ on the ten labels, and the cells X, P and Q. The graphs $\gamma$ are those of the list of $77$ graphs of Lemma \ref{lma:deep}, except the graph without edges and the graph $C_5C_5$, which consists of the two cycles $0\,1\,2\,3\,4$ and $5\,6\,7\,8\,9$. In a configuration of the cell E$_\gamma$ the edges of $\gamma$ are deep pairs.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lp{0.70\textwidth}r@{}}
+\toprule
+cell & intervals & bound $- \tfrac{45}{2}$ \\
+\midrule
+S$_0$ & the pair $(0,1)$: $[-1, -\tfrac{19}{20}]$; one of the points $0, 1$ and another point: $[-\tfrac{799}{1000}, T]$; all other pairs: $[-1, T]$ & $1.23 \cdot 10^{-2}$ \\
+S$_1$ & the pair $(0,1)$: $[-\tfrac{19}{20}, -\tfrac{9}{10}]$; one of the points $0, 1$ and another point: $[-\tfrac{109}{125}, T]$; all other pairs: $[-\tfrac{19}{20}, T]$ & $4.67 \cdot 10^{-3}$ \\
+S$_2$ & the pair $(0,1)$: $[-\tfrac{9}{10}, -\tfrac{43}{50}]$; all other pairs: $[-\tfrac{9}{10}, T]$ & $2.91 \cdot 10^{-4}$ \\
+K & the pairs $(0,1)$, $(0,2)$, $(0,3)$: $[-\tfrac{43}{50}, \theta]$; two of the points $1, 2, 3$: $[\tfrac{21}{100}, T]$; all other pairs: $[-\tfrac{43}{50}, T]$ & $6.42 \cdot 10^{-2}$ \\
+E$_\gamma$ & an edge of $\gamma$: $[-\tfrac{43}{50}, \theta]$; two points that are not joined and have a common neighbour in $\gamma$: $[\tfrac{21}{100}, T]$; all other pairs: $[\theta, T]$ & $4.53 \cdot 10^{-4}$ to $1.29$ \\
+X & the pair $(0,5)$: $[\theta, -\tfrac{17}{50}]$; all other pairs: as in the cell E$_\gamma$ of $\gamma = C_5C_5$ & $2.03 \cdot 10^{-3}$ \\
+P & all pairs: $[\theta, T]$ & $-1.21 \cdot 10^{-7}$ \\
+Q & two points of the same one of the sets $\{0, \dots, 4\}$ and $\{5, \dots, 9\}$: $[-1, T]$; two points of different sets: $[-\tfrac{17}{50}, T]$ & $-1.19 \cdot 10^{-7}$ \\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The cells (the functions \lean{ivS}, \lean{ivK}, \lean{ivE}, \lean{ivX}, \lean{ivP}, \lean{ivQ} of the file \file{LeanCode/S3N10/GraphCode.lean}). The last column is the bound of the certificate of the cell, the sum of its constants $c_{p}$ over the $120$ triples of points, minus $\tfrac{45}{2}$; for the $75$ cells E$_\gamma$ it lies between the two numbers.}\label{tab:cells}
+\end{table}
+
+Every cell has one certificate, and the intervals of the certificate contain those of the cell, pair by pair. The certificates have $K = 4$, $6$ or $8$. Those of the three slabs have two classes, the two points of the pair $(0,1)$ and the eight other points; that of the cell K has three classes, the point $0$, its three deep neighbours and the six other points. The certificates of the $80$ cells other than P and Q have no penalty. For each of them the kernel accepts the checks of Section \ref{sec:pattern} for all patterns, and the sum of the constants over the $120$ triples of points exceeds $\tfrac{45}{2}$. With Theorem \ref{thm:typed} this is the statement (C2): every configuration of the cell has an energy above $\tfrac{45}{2}$.
+
+The certificate of the cell P has one class and one pair type, with the penalty $\tfrac{1}{100} \, q_P$, where
+$$
+q_P(t) = \big( t + \tfrac23 \big)^2 \big( t - \tfrac16 \big)^2
+$$
+vanishes at the two inner products of $P^*$. The sum of the constants of this certificate is at least $\tfrac{45}{2} - \tfrac{1}{8200000}$, and Theorem \ref{thm:typed} gives the first half of the statement (C3): for every configuration of the cell P,
+\begin{equation}\label{eq:coreP}
+\sum_{i<j} q_P(t_{ij}) \;\leq\; 100 \, \big( E(x) - \tfrac{45}{2} \big) + \tfrac{1}{82000} .
+\end{equation}
+The certificate of the cell Q has one class and two pair types. Let $q^Q_{ij}(t) = \tfrac{1}{2000} \, (4t^2 + 2t - 1)^2$ if the labels $i$ and $j$ lie in the same one of the sets $\{0, \dots, 4\}$ and $\{5, \dots, 9\}$, and $q^Q_{ij}(t) = \tfrac{1}{100} \, t^2$ otherwise: the penalties of the two pair types. The polynomial $4t^2 + 2t - 1$ vanishes at $\cos 72^\circ$ and at $\cos 144^\circ$. The sum of the constants of this certificate is at least $\tfrac{45}{2} - \tfrac{3}{25000000}$, which gives the second half of (C3): for every configuration of the cell Q,
+\begin{equation}\label{eq:coreQ}
+\sum_{i<j} q^Q_{ij}(t_{ij}) \;\leq\; E(x) - \tfrac{45}{2} + \tfrac{3}{25000000} .
+\end{equation}
+The left-hand sides of \eqref{eq:coreP} and \eqref{eq:coreQ} are the \emph{penalties} of a configuration in the two cells. In Lean the statements (C2) and (C3) are the propositions \lean{S3N10.Excl}, \lean{S3N10.CoreP} and \lean{S3N10.CoreQ} of the file \file{LeanCode/S3N10/Spec.lean}.
+
+{\sloppy The modules of a cell are in a folder of \file{Certificates/}: \file{CellS0}, \file{CellS1}, \file{CellS2}, \file{CellK13}, \file{CellX}, \file{CellP}, \file{CellQ}, and for the graphs folders such as \file{CellEC5P3P2}, whose name lists the components of the graph: a cycle with five points, a path with three points and a path with two points. The module \lean{Bound} of the folder states the bound of the certificate (\lean{N10Cert.S0.bound}, \dots, \lean{N10Cert.Q.bound}) and derives the statement about the cell from it (\lean{excl} or \lean{core}). There the kernel compares the intervals and the penalties of the certificate with those of its cell and evaluates the sum of the constants (\lean{S3N10.excl\_of\_cert}, \lean{S3N10.coreP\_of\_cert}, \lean{S3N10.coreQ\_of\_cert}). The module \file{Certificates/Theorem/Harmonic10.lean} collects these statements: the theorem \lean{N10Cert.exclE} assigns to every graph of the list the statement of its cell, and \lean{N10Cert.certified} is the conjunction of (C2), (C3) and (C4), the structure \lean{S3N10.Certified}.\par}
+
+\subsection{Positive quadratic forms}\label{sec:psd}
+
+The local theorem of Section \ref{sec:local} needs, for each of the two minimizers, one inequality between quadratic forms in the entries of a symmetric matrix of order ten with zero diagonal. A \emph{structured form} (\lean{S3N10.QForm}, \file{LeanCode/S3N10/QuadKernel.lean}) is a quadratic form in the hundred entries of a real matrix $\Delta$ of order ten,
+$$
+\Phi(\Delta) = \sum_{l} c_l \, \tr \big( \Delta M_l \Delta N_l \big) + \sum_{a,b} d_{ab} \, \Delta_{ab}^2 + \varrho \sum_{a,b} \big( \Delta_{ab} - \Delta_{ba} \big)^2 ,
+$$
+with integers $c_l$, $d_{ab}$, $\varrho$ and integer matrices $M_l$, $N_l$ of order ten. The proof uses the three forms \lean{formP}, \lean{formQ 2236} and \lean{formQ 2237} of the file \file{LeanCode/S3N10/LocalForms.lean}; Section \ref{sec:local} says what they are. The statement (C4) is $\Phi(\Delta) \geq 0$ for each of the three forms and every real matrix $\Delta$ of order ten (\lean{S3N10.QuadNonneg}). In all three forms $d_{aa} = 10^7$ and $\varrho = 10^7$: these terms vanish for the symmetric matrices with zero diagonal, to which the local theorem applies the forms.
+
+\emph{The certificate.} Let $G$ be the symmetric integer matrix of order $100$ with $2 \, \Phi(\Delta) = v^T G v$ for the vector $v$ of the entries of $\Delta$. The certificate consists of an integer lower triangular matrix $L$ of order $100$ and of two exponents $p_2$ and $e$ such that the matrix $R = 2^{p_2} G - L L^T$ satisfies
+$$
+|R_{ij}| \leq 2^e \quad (i \neq j), \qquad R_{ii} > 99 \cdot 2^e .
+$$
+Then $R$ is strictly diagonally dominant with a positive diagonal, hence positive definite, and so is $G$. The checker \lean{CAP.PSD.check} (\file{LeanCode/CAP/PSD/Kernel.lean}) verifies the two conditions; it multiplies, adds and compares integers, and it neither divides nor takes square roots. Its soundness is the theorem \lean{CAP.PSD.check\_sound}. A second check, \lean{S3N10.linkOk}, verifies that the matrix in the data of the checker is the matrix $G$ of the structured form, and the theorem \lean{S3N10.qform\_nonneg} (\file{LeanCode/S3N10/QuadSound.lean}) derives $\Phi \geq 0$ from the two accepted checks. The data and the two checks of each form are a module of the folder \file{Certificates/Local/}, and the module \file{Certificates/Local/Bound.lean} states (C4).
+
+\section{The analytic arguments}\label{sec:analytic}
+
+Table \ref{tab:analytic} lists the analytic statements with their theorems in Lean; all of them are in the namespace \lean{S3N10} and in the files of \file{LeanCode/S3N10/}.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lp{0.50\textwidth}p{0.36\textwidth}@{}}
+\toprule
+ & analytic statement & Lean \\
+\midrule
+(A1) & the points of $P^*$ and of $Q^*$ are distinct points of the sphere, both energies are $\tfrac{45}{2}$, both configurations are tight frames, and they are not congruent & \lean{onSphere\_Pstar}, \lean{injective\_Pstar}, \lean{energy\_Pstar}, \lean{frame\_Pstar},\newline the same for \lean{Qstar},\newline \lean{not\_congruent\_PQ} \\
+(A2) & three unit vectors: the cap bound and the bound for two deep neighbours & \lean{Cover.inner\_ge\_cap}, \lean{Cover.inner\_ge\_of\_two\_deep} \\
+(A3) & two classifications of graphs on ten labels & \lean{deep\_classify}, \lean{petersen\_classify} \\
+(A4) & a relabelling of a separated configuration lies in one of the $82$ cells & \lean{cover} \\
+(A5) & from the bound of a certificate to the statement about its cell & \lean{excl\_of\_cert}, \lean{coreP\_of\_cert}, \lean{coreQ\_of\_cert} \\
+(A6) & in the cell P a configuration with $E \leq \tfrac{45}{2}$ is close to $P^*$ & \lean{CellP.frame\_bound}, \lean{CellP.edge\_graph}, \lean{cellP\_close} \\
+(A7) & in the cell Q a configuration with $E \leq \tfrac{45}{2}$ is close to $Q^*$ & \lean{cellQ\_close} \\
+(A8) & the local theorem at a tight frame, and at $P^*$ and $Q^*$ & \lean{local\_matrix},\newline \lean{local\_P}, \lean{local\_Q} \\
+(A9) & the lower bound, with the inner products of a minimizer in the case of equality & \lean{minimum\_cases} \\
+(A10) & rigidity, and the theorem from (C2), (C3) and (C4) & \lean{congruent\_of\_gram}, \lean{harmonic10\_of} \\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The analytic statements of the proof of Theorem \ref{thm:harmonic10}.}\label{tab:analytic}
+\end{table}
+
+\subsection{The two configurations and the two forms of the energy}\label{sec:config}
+
+(A1) With $\alpha = \sqrt{5/6}$ and $\eta = \sqrt{1/6}$, a coordinate of a point of $P^*$ is a rational multiple of $\alpha$ (the first three coordinates) or of $\eta$ (the fourth one). So the inner product of two points is $\tfrac56$ times a rational number plus $\tfrac16$ times a rational number: it is $-\tfrac23$ if the edges of the two points are disjoint, and $\tfrac16$ otherwise (\lean{dot\_Pstar}; the table \lean{gP} of the file \file{LeanCode/S3N10/Tables.lean}). Fifteen pairs have the inner product $-\tfrac23$ and thirty pairs have $\tfrac16$, and $f(-\tfrac23) = \tfrac{3}{10}$, $f(\tfrac16) = \tfrac35$. The inner product of two points of one pentagon of $Q^*$ is the cosine of the difference of their angles: it is $c_1$ for two neighbours and $c_2$ for the other pairs, where
+$$
+c_1 = \cos 72^\circ = \tfrac{\sqrt5 - 1}{4}, \qquad c_2 = \cos 144^\circ = -\tfrac{\sqrt5 + 1}{4}
+$$
+(\lean{dot\_Qstar}; the table \lean{gQ}), and two points of different pentagons are orthogonal. Since $f(c_1) = \tfrac12 + \tfrac{\sqrt5}{10}$ and $f(c_2) = \tfrac12 - \tfrac{\sqrt5}{10}$,
+$$
+E(P^*) = 15 \cdot \tfrac{3}{10} + 30 \cdot \tfrac35 = \tfrac{45}{2}, \qquad E(Q^*) = 10 \, \big( \tfrac12 + \tfrac{\sqrt5}{10} \big) + 10 \, \big( \tfrac12 - \tfrac{\sqrt5}{10} \big) + 25 \cdot \tfrac12 = \tfrac{45}{2} .
+$$
+In both configurations two different points have an inner product other than $1$, so the points are distinct. The number $0$ is an inner product of two points of $Q^*$ and not of two points of $P^*$, and an orthogonal map preserves the inner products; so neither configuration arises from the other by an orthogonal map and a relabelling (\lean{not\_congruent\_PQ}). Both configurations are \emph{tight frames}: for the matrix $X$ of order $10 \times 4$ whose rows are the points,
+$$
+X^T X = \tfrac52
+$$
+(\lean{frame\_Pstar}, \lean{frame\_Qstar}); here and below a number stands for its multiple of the unit matrix.
+
+We write $t^P_{ij}$ for the inner products of $P^*$. For $Q^*$ the proof numbers the points of each pentagon along its pentagram, by the relabelling $k \mapsto 2k \bmod 5$ of each pentagon (\lean{pentaPerm}), and we write $t^Q_{ij}$ for the inner products in this numbering (the table \lean{gQc}): $c_2$ for two labels of the same one of the sets $\{0, \dots, 4\}$ and $\{5, \dots, 9\}$ that differ by $\pm 1$ modulo $5$, $c_1$ for the other pairs of one set, and $0$ for two labels of different sets. Since $c_2 \leq \theta < c_1$, the deep pairs of this numbering are the edges of the graph $C_5C_5$, and $P^*$ has no deep pair. Let $G^P$ and $G^Q$ be the matrices with the entries $t^P_{ij}$ and $t^Q_{ij}$ and with the diagonal $1$.
+
+The statement of the theorem uses coordinates, and the certificates use points of the Euclidean space with its inner product; the file \file{LeanCode/S3N10/Basic.lean} relates the two forms and shows that the energy does not depend on the labelling of the points.
+
+\subsection{Three unit vectors}\label{sec:cap}
+
+\begin{lemma}[Cap bound, (A2)]\label{lma:cap}
+Let $p, q, y$ be unit vectors, and let $c$, $T$, $\ell$ be real numbers with $c \leq -T \leq 0$ such that the number $s = c \, T - \ell$ satisfies $s \geq 0$ and $s^2 \geq (1 - c^2)(1 - T^2)$. If $\langle p, q \rangle \leq c$ and $\langle q, y \rangle \leq T$, then $\langle p, y \rangle \geq \ell$.
+\end{lemma}
+
+So a point that is not close to one point of a nearly antipodal pair is not far from the other one; for $c \geq -1$ the largest number $\ell$ of the lemma is $c \, T - \sqrt{1 - c^2} \, \sqrt{1 - T^2}$. For the proof let $c > -1$; otherwise $q = -p$ and $\langle p, y \rangle = - \langle q, y \rangle \geq -T \geq \ell$. Let $g = 1 - c^2$ and $\beta = -(s c + g T)$. Then $s \geq g > 0$ and $\beta \geq 0$, and
+$$
+0 \;\leq\; | s \, p + \beta \, q + g \, y |^2 \;\leq\; 2 \, s \, g \, \big( \langle p, y \rangle - \ell \big) .
+$$
+For the second inequality, the squared length is $s^2 + \beta^2 + g^2 + 2 s \beta \langle p, q \rangle + 2 \beta g \langle q, y \rangle + 2 s g \langle p, y \rangle$; the first two inner products are at most $c$ and $T$, which gives the upper bound $s^2 g + g^2 (1 - T^2) + 2 s g \, (\langle p, y \rangle - c \, T)$, and $g \, (1 - T^2) \leq s^2$ (\lean{Cover.inner\_ge\_cap}).
+
+For $T = \tfrac{57}{100}$ the lemma holds with $c = -\tfrac{19}{20}$, $\ell = -\tfrac{799}{1000}$ and with $c = -\tfrac{9}{10}$, $\ell = -\tfrac{109}{125}$; these are the lower bounds of the slabs S$_0$ and S$_1$ of Table \ref{tab:cells}. The hypotheses on $s$ are comparisons of rational numbers.
+
+\begin{lemma}[Two deep neighbours, (A2)]\label{lma:two}
+Let $x, y, z$ be unit vectors and $c \leq 0$. If $\langle x, y \rangle \leq c$ and $\langle x, z \rangle \leq c$, then $\langle y, z \rangle \geq 2 c^2 - 1$. In particular, if $xy$ and $xz$ are deep pairs, then $\langle y, z \rangle \geq \tfrac{271}{1250}$.
+\end{lemma}
+
+Indeed $0 \leq | y - 2 c \, x + z |^2 = 2 + 4 c^2 - 4 c \, ( \langle x, y \rangle + \langle x, z \rangle ) + 2 \langle y, z \rangle \leq 2 - 4 c^2 + 2 \langle y, z \rangle$, and $2 \theta^2 - 1 = \tfrac{271}{1250}$ (\lean{Cover.inner\_ge\_of\_two\_le}, \lean{Cover.inner\_ge\_of\_two\_deep}). The number $\tfrac{271}{1250}$ is larger than $\tfrac{21}{100}$, the lower end of an interval of Table \ref{tab:cells}, and larger than $\theta$: two deep neighbours of a point do not form a deep pair.
+
+\subsection{Two classifications of graphs}\label{sec:graphs}
+
+A \emph{graph} is a graph on the labels $0, \dots, 9$: a symmetric relation without loops. In Lean it is a function $R$ of two labels with Boolean values, or a natural number whose bit $10 i + j$ says whether $\{i, j\}$ is an edge (\lean{gadj}, \file{LeanCode/S3N10/GraphCode.lean}).
+
+\begin{lemma}[The graphs of deep pairs, (A3)]\label{lma:deep}
+A graph in which every label has at most two neighbours and which has no triangle is, after a relabelling, one of the $77$ graphs $\gamma_0, \dots, \gamma_{76}$ of the list below.
+\end{lemma}
+
+The components of such a graph are paths and cycles with at least four points. The list (\lean{deepCodes}, \file{LeanCode/S3N10/DeepCodes.lean}) contains one graph for every choice of the sizes of the cycles and of the paths with at least two points: the cycles and then the paths stand on consecutive labels. The names of the graphs list these components, as in $C_5P_3P_2$; $\gamma_0$ is the graph without edges and $\gamma_{76} = C_5C_5$.
+
+\begin{lemma}[The Petersen graph, (A3)]\label{lma:petersen}
+A graph in which every label has exactly three neighbours, two neighbours have no common neighbour, and two different labels that are not neighbours have exactly one common neighbour is, after a relabelling, the Petersen graph on the edges $01, 02, 03, 04, 12, 13, 14, 23, 24, 34$ of the simplex.
+\end{lemma}
+
+The two lemmas are the theorems \lean{deep\_classify} and \lean{petersen\_classify} of the file \file{LeanCode/S3N10/Graphs.lean}; the Petersen graph on the ten labels is the number \lean{petersenCode}. Both lemmas have the same proof (\lean{Classify.classify\_of\_steps}), which uses tables. A \emph{class} of graphs is closed under the removal of an edge and under relabelling. The class of Lemma \ref{lma:deep} consists of the graphs of the lemma (\lean{Classify.Deep}). The class of Lemma \ref{lma:petersen} consists of the graphs in which every label has at most three neighbours and which have neither a triangle nor a cycle with four points (\lean{Classify.Girth}); a graph with the properties of the lemma belongs to it. A \emph{list} of a class contains the graph without edges. For the first class it is the list of the $77$ graphs. For the second class it is a list of $461$ graphs, ordered by the number of their edges, the last of which is the Petersen graph. For every graph $\gamma$ of the list and every pair $\{a, b\}$ of labels that is not an edge of $\gamma$, a table has an entry of one of two kinds:
+\begin{itemize}
+    \item a \emph{witness} that the graph $\gamma$ with the additional edge $\{a, b\}$ is not in the class: two neighbours of $a$ or of $b$ (three in the second class), a common neighbour of $a$ and $b$, or, in the second class, a path with three edges from $a$ to $b$;
+    \item a permutation of the labels and the index of a graph of the list which, relabelled by the permutation, is the graph $\gamma$ with the additional edge $\{a, b\}$.
+\end{itemize}
+The kernel checks all entries of the two tables. The checker is the file \file{LeanCode/S3N10/GraphKernel.lean}; the tables and their checks (\lean{Classify.deepSteps\_ok}, \lean{Classify.girthSteps\_ok}) are the file \file{LeanCode/S3N10/GraphData.lean}. Now let $R$ be a graph of the class. Its edges are added one after the other, in a fixed order of the pairs of labels, and every graph that arises is in the class. By induction, each of these graphs is a relabelling of a graph of the list: if it is a relabelling of a graph $\gamma$ of the list with one more edge, then this larger graph is in the class, so its entry in the table of $\gamma$ is not a witness, and the permutation of the entry turns a graph of the list into it. For Lemma \ref{lma:petersen} the kernel also checks that the Petersen graph is the only graph of the list in which every label has exactly three neighbours (\lean{Classify.girthReg\_ok}).
+
+\subsection{The cover}\label{sec:cover}
+
+A configuration of ten unit vectors with $t_{ij} < T$ for all $i \neq j$ is \emph{separated} (\lean{Separated}).
+
+\begin{lemma}[The cover, (A4)]\label{lma:cover}
+After a relabelling of its points, a separated configuration of ten unit vectors of $\R^4$ lies in one of the three slabs, in the cell \textup{K}, in one of the $75$ cells \textup{E}$_\gamma$, in the cell \textup{X}, in the cell \textup{P}, or in the cell \textup{Q}. In the last case the deep pairs of the relabelled configuration are, in addition, the edges of the graph $C_5C_5$.
+\end{lemma}
+
+This is the theorem \lean{cover} (\file{LeanCode/S3N10/Cover.lean}). For the proof let $m$ be the smallest inner product of two different points of the configuration. Every inner product is at least $m$ and below $T$.
+\begin{itemize}
+    \item $m \leq -\tfrac{43}{50}$. A relabelling moves a pair with the inner product $m$ to the labels $0$, $1$. If $m \leq -\tfrac{19}{20}$, then Lemma \ref{lma:cap} with $c = -\tfrac{19}{20}$ shows that the inner product of one of the points $0$, $1$ and a third point is at least $-\tfrac{799}{1000}$, because the inner product of the other point of the pair and the third point is below $T$: the configuration lies in the slab S$_0$. If $-\tfrac{19}{20} < m \leq -\tfrac{9}{10}$, then the lemma with $c = -\tfrac{9}{10}$ gives the bound $-\tfrac{109}{125}$, and the configuration lies in the slab S$_1$. If $-\tfrac{9}{10} < m$, it lies in the slab S$_2$.
+    \item $m > -\tfrac{43}{50}$, and some point has three deep neighbours. A relabelling moves this point to the label $0$ and three of its deep neighbours to the labels $1, 2, 3$. By Lemma \ref{lma:two} two of the points $1, 2, 3$ have an inner product of at least $\tfrac{21}{100}$: the configuration lies in the cell K.
+    \item $m > -\tfrac{43}{50}$, and every point has at most two deep neighbours. By Lemma \ref{lma:two} the graph of the deep pairs has no triangle, and by Lemma \ref{lma:deep} a relabelling turns it into one of the graphs $\gamma_c$. Then an edge of $\gamma_c$ is a deep pair; two points with a common neighbour in $\gamma_c$ are deep neighbours of this point and have an inner product of at least $\tfrac{21}{100}$; and every other pair is not deep. So the configuration lies in the cell E$_{\gamma_c}$ (\lean{Cover.inCell\_ivE}). For the graph without edges this is the cell P. Let $\gamma_c = C_5C_5$. If all inner products of two points of different cycles are at least $-\tfrac{17}{50}$, then the configuration lies in the cell Q. Otherwise a rotation of the labels of the two cycles, which is an automorphism of the graph, moves a pair of points of different cycles with a smaller inner product to the labels $0$, $5$ (\lean{Cover.exists\_c5rot}); this pair is not deep, and the configuration lies in the cell X.
+\end{itemize}
+
+\subsection{From the certificates to the cells}\label{sec:fit}
+
+(A5) The bound of a certificate (Theorem \ref{thm:typed}) is a statement about the labelled configurations whose inner products lie in the intervals of the certificate. The theorems \lean{excl\_of\_cert}, \lean{coreP\_of\_cert} and \lean{coreQ\_of\_cert} turn it into the statements (C2) and (C3) about a cell: the intervals of the certificate contain those of the cell, its penalties are zero or those of the cell P or Q, and the sum of its constants is compared with $\tfrac{45}{2}$. These are comparisons of integers, which the kernel decides (\lean{fitsExcl}, \lean{fitsCoreP}, \lean{fitsCoreQ}; \file{LeanCode/S3N10/Spec.lean}).
+
+\subsection{The cell P}\label{sec:cellP}
+
+\begin{lemma}[The cell P, (A6)]\label{lma:cellP}
+Let $x$ be a configuration of ten unit vectors of $\R^4$ in the cell \textup{P} with $E(x) \leq \tfrac{45}{2}$. Then there is a permutation $\sigma$ of the labels such that
+$$
+\sum_{i<j} \big( \langle x_{\sigma(i)}, x_{\sigma(j)} \rangle - t^P_{ij} \big)^2 \;\leq\; \frac{1}{45000} .
+$$
+\end{lemma}
+
+This is the theorem \lean{cellP\_close} (\file{LeanCode/S3N10/CellP.lean}). The proof has six steps. By \eqref{eq:coreP} and $E(x) \leq \tfrac{45}{2}$ we have $\sum_{i<j} q_P(t_{ij}) \leq \tfrac{1}{82000}$, and every term of this sum is nonnegative.
+
+\emph{Step 1: one pair.} A pair of different labels with $t_{ij} < -\tfrac14$ is an \emph{edge}. Let $t^\circ_{ij} = -\tfrac23$ for an edge and $t^\circ_{ij} = \tfrac16$ for every other pair, and let $d_{ij} = t_{ij} - t^\circ_{ij}$. If $t < -\tfrac14$ and $q_P(t) \leq \tfrac{1}{82000}$, then $(t - \tfrac16)^2 \geq \tfrac{25}{144}$, hence $(t + \tfrac23)^2 \leq \tfrac{1}{10000}$, hence $(t - \tfrac16)^2 \geq \tfrac{67}{100}$ and $q_P(t) \geq \tfrac{67}{100} \, (t + \tfrac23)^2$. In the same way $q_P(t) \geq \tfrac{67}{100} \, (t - \tfrac16)^2$ if $t \geq -\tfrac14$ (\lean{CellP.qP\_edge}, \lean{CellP.qP\_nonedge}). So
+$$
+\sum_{i<j} d_{ij}^2 \leq \tfrac{100}{67} \cdot \tfrac{1}{82000} = \tfrac{1}{54940}, \qquad |d_{ij}| \leq \varepsilon = \tfrac{427}{100000} \ \text{ for all pairs}.
+$$
+
+\emph{Step 2: fifteen edges.} Let $n_e$ be the number of the edges, $s = \sum_{i<j} d_{ij}$, and let $s_e$ be the sum of the numbers $d_{ij}$ over the edges. The function $f$ lies above its tangents at $-\tfrac23$ and $\tfrac16$: $f(t) \geq \tfrac{3}{10} + \tfrac{9}{50} (t + \tfrac23)$ and $f(t) \geq \tfrac35 + \tfrac{18}{25} (t - \tfrac16)$ for $t < 1$. Hence
+$$
+\tfrac{45}{2} \;\geq\; E(x) \;\geq\; 27 - \tfrac{3}{10} \, n_e + \tfrac{18}{25} \, s - \tfrac{27}{50} \, s_e, \qquad 0 \;\leq\; \Big| \sum_i x_i \Big|^2 = 25 - \tfrac53 \, n_e + 2 s .
+$$
+Since $|s|$ and $|s_e|$ are at most $45 \, \varepsilon$, the two inequalities give $14 < n_e < 16$, that is, $n_e = 15$.
+
+\emph{Step 3: the sum of the squares.} With $n_e = 15$ the two inequalities of step 2 read $\tfrac43 s \leq s_e$ and $0 \leq s$. Therefore
+$$
+\sum_{i<j} t_{ij}^2 = \tfrac{15}{2} + \tfrac13 \, s - \tfrac53 \, s_e + \sum_{i<j} d_{ij}^2 \;\leq\; \tfrac{15}{2} + \tfrac{1}{54940}
+$$
+(\lean{CellP.sumsq\_le}).
+
+\emph{Step 4: the frame bound.} Let $G = (t_{ij})$ be the Gram matrix of ten unit vectors of $\R^4$. Then for all $i$, $j$
+\begin{equation}\label{eq:framebound}
+\Big( \big( G^2 \big)_{ij} - \tfrac52 \, G_{ij} \Big)^2 \;\leq\; \tr \big( G^2 \big) - 25
+\end{equation}
+(\lean{CellP.frame\_bound}). Indeed, let $X$ be the matrix whose rows are the points and $A = X^T X - \tfrac52$. Then $G^2 - \tfrac52 G = X A X^T$, the entry $(i,j)$ of this matrix is $x_i^T A \, x_j$, and by the inequality of Cauchy and Schwarz its square is at most the sum of the squares of the entries of $A$, which is $\tr (A^2) = \tr (G^2) - 5 \cdot 10 + 25$. By step 3, $\tr (G^2) = 10 + 2 \sum_{i<j} t_{ij}^2 \leq 25 + \tfrac{2}{54940}$, so that $| (G^2)_{ij} - \tfrac52 G_{ij} | \leq \tfrac{604}{100000}$.
+
+\emph{Step 5: the graph.} Let $G^\circ$ be the matrix with the entries $t^\circ_{ij}$ and the diagonal $1$. Replacing $G$ by $G^\circ$ changes $(G^2)_{ij} - \tfrac52 G_{ij}$ by at most $10 \, (2 \varepsilon + \varepsilon^2) + \tfrac52 \varepsilon$. For $G^\circ$ this number is
+$$
+\tfrac{5}{36} - \tfrac{5}{36} \, (n_i + n_j) + \tfrac{25}{36} \, \big( n_{ij} + [ij \text{ is an edge}] - 2 \, [i = j] \big) ,
+$$
+where $n_i$ is the number of the neighbours of $i$ in the graph of the edges and $n_{ij}$ the number of the common neighbours of $i$ and $j$ (\lean{CellP.tst\_mul\_sum}). So its absolute value is at most $\tfrac{11}{100}$. For $i = j$ it is $\tfrac{5}{12} (n_i - 3)$, because $n_{ii} = n_i$; hence $n_i = 3$. For $i \neq j$ it is then $\tfrac{25}{36} (n_{ij} + [ij \text{ is an edge}] - 1)$: two neighbours have no common neighbour, and two different labels that are not neighbours have exactly one (\lean{CellP.graph\_of\_frame}, \lean{CellP.edge\_graph}).
+
+\emph{Step 6: the relabelling.} By step 5 and Lemma \ref{lma:petersen} there is a permutation $\sigma$ such that $\{\sigma(i), \sigma(j)\}$ is an edge exactly if $\{i, j\}$ is an edge of the Petersen graph. Then $t^\circ_{\sigma(i) \sigma(j)} = t^P_{ij}$, and the sum of the lemma is $\sum_{i<j} d_{ij}^2 \leq \tfrac{1}{54940} \leq \tfrac{1}{45000}$ (\lean{CellP.close\_of\_relabel}).
+
+\subsection{The cell Q}\label{sec:cellQ}
+
+\begin{lemma}[The cell Q, (A7)]\label{lma:cellQ}
+Let $x$ be a configuration of ten unit vectors of $\R^4$ in the cell \textup{Q} whose deep pairs are the edges of the graph $C_5C_5$, with $E(x) \leq \tfrac{45}{2}$. Then
+$$
+\sum_{i<j} \big( t_{ij} - t^Q_{ij} \big)^2 \;\leq\; \frac{1}{45000} .
+$$
+\end{lemma}
+
+This is the theorem \lean{cellQ\_close} (\file{LeanCode/S3N10/CellQ.lean}). By \eqref{eq:coreQ} and $E(x) \leq \tfrac{45}{2}$ the sum of the penalties $q^Q_{ij}(t_{ij})$ is at most $\tfrac{3}{25000000}$, and so is each of them. We have $4t^2 + 2t - 1 = 4 \, (t - c_1)(t - c_2)$ and $\tfrac{2236}{1000} < \sqrt5 < \tfrac{22361}{10000}$. Let $i$ and $j$ be two labels of one set.
+\begin{itemize}
+    \item If the pair is deep, $t_{ij} \leq \theta$, then $(t_{ij} - c_1)^2 \geq 1$ and hence $(4 t_{ij}^2 + 2 t_{ij} - 1)^2 \geq 15 \, (t_{ij} - c_2)^2$ (\lean{CellQ.pen\_deep}).
+    \item If the pair is not deep, then $t_{ij} - c_2 > \tfrac{29}{1000}$, and $(4 t_{ij}^2 + 2 t_{ij} - 1)^2 \leq \tfrac{6}{25000}$ gives $|t_{ij} - c_1| \leq \tfrac{134}{1000}$; hence $t_{ij} - c_2 \geq \tfrac{984}{1000}$ and $(4 t_{ij}^2 + 2 t_{ij} - 1)^2 \geq 15 \, (t_{ij} - c_1)^2$ (\lean{CellQ.pen\_shallow}).
+\end{itemize}
+The edges of $C_5C_5$ are the pairs of one set whose labels differ by $\pm 1$ modulo $5$, that is, the pairs with $t^Q_{ij} = c_2$. With the hypothesis on the deep pairs, $\tfrac{3}{400} \, (t_{ij} - t^Q_{ij})^2 \leq q^Q_{ij}(t_{ij})$ for every pair; for two labels of different sets this holds because $\tfrac{3}{400} \leq \tfrac{1}{100}$ (\lean{CellQ.pen\_pair}). The sum over the pairs is the claim, with $\tfrac{400}{3} \cdot \tfrac{3}{25000000} = \tfrac{1}{62500}$ in the place of $\tfrac{1}{45000}$.
+
+\subsection{The local theorem}\label{sec:local}
+
+Let $G^*$ be a real symmetric matrix of order ten with the diagonal $1$ and with
+$$
+G^* G^* = \tfrac52 \, G^* .
+$$
+The Gram matrix $X X^T$ of a tight frame of ten unit vectors of $\R^4$ has these properties, because $X^T X = \tfrac52$. The matrices $\Pi = \tfrac25 \, G^*$ and $\Pi' = 1 - \Pi$ are complementary orthogonal projectors (\lean{LData.P}, \lean{LData.Q}). For a real matrix $\Delta$ let $\| \Delta \|^2$ be the sum of the squares of its entries. The derivatives of the potential are $f'(t) = \tfrac{1}{2 (1-t)^2}$, $f''(t) = \tfrac{1}{(1-t)^3}$ and $f'''(t) = \tfrac{3}{(1-t)^4}$.
+
+\begin{theorem}[Local theorem at a tight frame, (A8)]\label{thm:local}
+Suppose that $G^*_{ij} \leq \tfrac12$ for $i \neq j$. Let $w_1, w_2 \in \R^{10}$ be vectors with $G^* w_k = 0$ and $|w_k|^2 \leq 10$, and let $a_1, a_2, \beta, \kappa, \varphi_3 \geq 0$ and $\mu$ be real numbers with the following three properties.
+\begin{itemize}
+    \item[\textup{(i)}] $f'(G^*_{ij}) = \beta \, G^*_{ij} + a_1 \, w_{1,i} \, w_{1,j} + a_2 \, w_{2,i} \, w_{2,j}$ and $f'''(G^*_{ij}) \leq \varphi_3$ for $i \neq j$.
+    \item[\textup{(ii)}] For every real symmetric matrix $\Delta$ of order ten with zero diagonal,
+    \begin{equation}\label{eq:star}
+    \begin{split}
+    \tfrac{\mu}{2} \, \| \Delta \|^2 \;\leq\; {} & \tfrac{a_1}{5} \, |\Delta w_1|^2 + \tfrac{a_2}{5} \, |\Delta w_2|^2 - \tfrac{\beta}{2} \, \tr ( \Delta \Pi \Delta \Pi' ) \\
+    & + \tfrac14 \sum_{i \neq j} f''(G^*_{ij}) \, \Delta_{ij}^2 + \kappa \, \tr ( \Delta \Pi' \Delta \Pi' ) .
+    \end{split}
+    \end{equation}
+    \item[\textup{(iii)}] $\tfrac{1}{400} \leq \tfrac{\mu}{2} - \big( \tfrac45 (a_1 + a_2) + \tfrac{2 \beta}{5} + \tfrac{\varphi_3}{16} \big) \cdot \tfrac{1}{150} - \big( \tfrac{\beta}{2} \, ( 1 + \tfrac{4}{750} ) + \kappa \big) \cdot \tfrac{1}{25 \cdot 150^2}$.
+\end{itemize}
+Let $x_0, \dots, x_9$ be unit vectors of $\R^4$ with the Gram matrix $G$, and let $\Delta = G - G^*$. If $\sum_{i<j} \Delta_{ij}^2 \leq \tfrac{1}{45000}$, then
+$$
+\sum_{i<j} f\big( \langle x_i, x_j \rangle \big) \;\geq\; \sum_{i<j} f\big( G^*_{ij} \big) + \frac{1}{200} \sum_{i<j} \Delta_{ij}^2 .
+$$
+\end{theorem}
+
+This is the theorem \lean{local\_matrix} (\file{LeanCode/S3N10/LocalMatrix.lean}); its data are the structure \lean{LData}, its hypotheses the structure \lean{LData.Ok}, and \lean{local\_points} (\file{LeanCode/S3N10/LocalP.lean}) is the form with ten points. The proof has four steps. Let $X$ be the matrix whose rows are the points, so that $G = X X^T$, and let $r = \| \Delta \|$. The matrix $\Delta$ is symmetric with zero diagonal, $r^2 = 2 \sum_{i<j} \Delta_{ij}^2 \leq \tfrac{1}{22500}$ and $r \leq \tfrac{1}{150}$. For $i \neq j$ we have $2 \Delta_{ij}^2 \leq r^2$, hence $|\Delta_{ij}| \leq \tfrac34 r$ and $G_{ij} < 1$.
+
+\emph{Step 1: Taylor.} For $t_0 < 1$ and $t_0 + \delta < 1$,
+$$
+f(t_0 + \delta) - f(t_0) - f'(t_0) \, \delta - \tfrac12 f''(t_0) \, \delta^2 = \frac{\delta^3}{2 \, (1 - t_0)^3 (1 - t_0 - \delta)} \;\geq\; - \tfrac16 \, f'''(t_0) \, |\delta|^3
+$$
+(\lean{taylor3}). With $\sum_{i<j} |\Delta_{ij}|^3 \leq \tfrac34 r \cdot \tfrac12 r^2$, the sum over the pairs gives
+$$
+\sum_{i<j} f(G_{ij}) - \sum_{i<j} f(G^*_{ij}) \;\geq\; \Lambda + \tfrac14 \sum_{i \neq j} f''(G^*_{ij}) \, \Delta_{ij}^2 - \tfrac{\varphi_3}{16} \, r^3, \qquad \Lambda = \sum_{i<j} f'(G^*_{ij}) \, \Delta_{ij} .
+$$
+
+\emph{Step 2: the linear part.} By (i), and since the diagonal of $\Delta$ vanishes, $\Lambda = \tfrac{\beta}{2} \tr (G^* \Delta) + \tfrac{a_1}{2} \, w_1^T \Delta w_1 + \tfrac{a_2}{2} \, w_2^T \Delta w_2$. Let $\zeta = \tr (\Pi' G) = \| \Pi' X \|^2 \geq 0$. Since $G^* = \tfrac52 \Pi$ and $\tr G = \tr G^* = 10$, we have $\tr (G^* G) = \tfrac52 (10 - \zeta)$ and $\tr (G^* G^*) = 25$. Since $G^* w_k = 0$, we have $\Delta w_k = G w_k = X z_k$ and $w_k^T \Delta w_k = |z_k|^2$ with the vector $z_k = X^T w_k = \sum_i w_{k,i} \, x_i$ of $\R^4$. Hence
+$$
+\Lambda = \tfrac12 \, \big( a_1 |z_1|^2 + a_2 |z_2|^2 \big) - \tfrac{5 \beta}{4} \, \zeta .
+$$
+
+\emph{Step 3: the frame.} The matrix $X^T X$ of order four satisfies
+\begin{equation}\label{eq:frame}
+\big\| X^T X - \tfrac52 \big\|^2 = \| \Delta \|^2 - 5 \zeta ,
+\end{equation}
+because the left-hand side is $\tr (G^2) - 25$ and $\| \Delta \|^2 = \tr (G^2) - 2 \tr (G^* G) + \tr (G^* G^*)$ (\lean{LData.fro\_frame}). So $5 \zeta \leq r^2$ and $\| X^T X - \tfrac52 \| \leq r$, and by the inequality of Cauchy and Schwarz $|\tr ( Y (X^T X - \tfrac52) Y^T )| \leq r \, \| Y \|^2$ for every matrix $Y$ with four columns. This gives three bounds:
+\begin{itemize}
+    \item $|\Delta w_k|^2 = z_k^T X^T X z_k \leq (\tfrac52 + r) \, |z_k|^2$ (\lean{LData.cent\_ge});
+    \item $(\tfrac52 - r) \, \zeta \leq \tr ( \Pi' X X^T X X^T \Pi' ) = \tr ( \Delta \Pi \Delta \Pi' ) + \tr ( \Delta \Pi' \Delta \Pi' )$, because $\Pi' G = \Pi' \Delta$ and $\Pi + \Pi' = 1$ (\lean{LData.zeta\_le});
+    \item $\tr ( \Delta \Pi' \Delta \Pi' ) = \| \Pi' \Delta \Pi' \|^2 \leq \| \Pi' X \|^4 = \zeta^2$, because $\Pi' \Delta \Pi' = \Pi' X (\Pi' X)^T$ (\lean{LData.tQQ\_le}).
+\end{itemize}
+Moreover $0 \leq \tr ( \Delta \Pi \Delta \Pi' ) \leq r^2$, $\tr ( \Delta \Pi' \Delta \Pi' ) \geq 0$ and $|\Delta w_k|^2 \leq 10 \, r^2$.
+
+\emph{Step 4: the quadratic form.} By the first two bounds of step 3, $|z_k|^2 \geq \tfrac25 (1 - \tfrac25 r) \, |\Delta w_k|^2$ and $\zeta \leq \tfrac25 (1 + \tfrac45 r) \, ( \tr ( \Delta \Pi \Delta \Pi' ) + \tr ( \Delta \Pi' \Delta \Pi' ) )$. With step 2,
+$$
+\Lambda \;\geq\; \big( 1 - \tfrac25 r \big) \Big( \tfrac{a_1}{5} |\Delta w_1|^2 + \tfrac{a_2}{5} |\Delta w_2|^2 \Big) - \tfrac{\beta}{2} \big( 1 + \tfrac45 r \big) \Big( \tr ( \Delta \Pi \Delta \Pi' ) + \tr ( \Delta \Pi' \Delta \Pi' ) \Big) .
+$$
+Up to terms of the third and of the fourth order in $r$, the right-hand side consists of the first three terms of the right-hand side of \eqref{eq:star}. With \eqref{eq:star}, step 1 and the bounds of step 3,
+$$
+\sum_{i<j} f(G_{ij}) - \sum_{i<j} f(G^*_{ij}) \;\geq\; r^2 \, \Big[ \tfrac{\mu}{2} - \big( \tfrac45 (a_1 + a_2) + \tfrac{2 \beta}{5} + \tfrac{\varphi_3}{16} \big) \, r - \big( \tfrac{\beta}{2} ( 1 + \tfrac45 r ) + \kappa \big) \, \tfrac{r^2}{25} \Big] ,
+$$
+and by (iii) and $r \leq \tfrac{1}{150}$ the bracket is at least $\tfrac{1}{400}$ (\lean{scalar\_final}). Since $r^2 = 2 \sum_{i<j} \Delta_{ij}^2$, this is the claim.
+
+\emph{The Petersen configuration.} Let $G^* = G^P$, let $w_1$ be the vector with the entries $1$, $w_2 = 0$, and
+$$
+a_1 = \tfrac{153}{250}, \qquad a_2 = 0, \qquad \beta = \tfrac{81}{125}, \qquad \mu = \tfrac{27}{1000}, \qquad \kappa = 20, \qquad \varphi_3 = \tfrac{3888}{625}
+$$
+(\lean{dataP}, \file{LeanCode/S3N10/LocalP.lean}). The identity $G^P G^P = \tfrac52 G^P$ and the vanishing of the sums of the rows of $G^P$ are identities between integers, which the kernel decides. The property (i) holds because $f'(-\tfrac23) = \tfrac{9}{50} = -\tfrac23 \beta + a_1$, $f'(\tfrac16) = \tfrac{18}{25} = \tfrac16 \beta + a_1$ and $f'''(-\tfrac23) \leq f'''(\tfrac16) = \tfrac{3888}{625}$, and (iii) is a comparison of rational numbers. With $f''(-\tfrac23) = \tfrac{27}{125}$ and $f''(\tfrac16) = \tfrac{216}{125}$, the inequality \eqref{eq:star} reads
+$$
+\tfrac{27}{2000} \, \| \Delta \|^2 \;\leq\; \tfrac{153}{1250} \, |\Delta w_1|^2 - \tfrac{81}{250} \, \tr ( \Delta \Pi \Delta \Pi' ) + \tfrac14 \sum_{i \neq j} f''(t^P_{ij}) \, \Delta_{ij}^2 + 20 \, \tr ( \Delta \Pi' \Delta \Pi' ) .
+$$
+At a symmetric matrix $\Delta$ with zero diagonal, the value of the structured form \lean{formP} is $450000$ times the difference of the two sides, and it is nonnegative by (C4) (\lean{dataP\_ok}).
+
+\emph{The two pentagons.} Let $G^* = G^Q$, let $w_1$ be the vector with the entries $1$, let $w_2$ be the vector with the entries $1$ for the labels $0, \dots, 4$ and $-1$ for the labels $5, \dots, 9$, and
+$$
+a_1 = \tfrac{13}{20}, \qquad a_2 = \tfrac{3}{20}, \qquad \beta = \tfrac45, \qquad \mu = \tfrac{1}{20}, \qquad \kappa = 2, \qquad \varphi_3 = \tfrac{66}{5}
+$$
+(\lean{dataQ}, \file{LeanCode/S3N10/LocalQ.lean}). Both vectors lie in the kernel of $G^Q$, because the vertices of a regular pentagon add up to zero. The property (i) holds because
+\begin{gather*}
+f'(c_2) = \tfrac{3 - \sqrt5}{5} = \beta \, c_2 + a_1 + a_2, \qquad f'(c_1) = \tfrac{3 + \sqrt5}{5} = \beta \, c_1 + a_1 + a_2, \\
+f'(0) = \tfrac12 = a_1 - a_2 ,
+\end{gather*}
+and because $f'''$ is at most $\tfrac{66}{5}$ at $c_2$, at $c_1$ and at $0$. The entries of $G^Q$ lie in the field $\mathbb{Q}(\sqrt5)$: $G^Q = \tfrac14 \, (T_0 + \sqrt5 \, T_1)$ with two integer matrices $T_0$ and $T_1$. All identities reduce to identities between integers, which the kernel decides, and to $\sqrt5 \cdot \sqrt5 = 5$. After this reduction the difference of the two sides of \eqref{eq:star}, multiplied by $500000$, is $\Phi_0(\Delta) + 1000 \sqrt5 \; \Phi_1(\Delta)$ with two quadratic forms $\Phi_0$, $\Phi_1$ with integer coefficients, and for an integer $\xi$ the number $\Phi_0(\Delta) + \xi \, \Phi_1(\Delta)$ is the value of the structured form \lean{formQ}~$\xi$ at $\Delta$ (\lean{formQ\_eval}). Since $2236 \leq 1000 \sqrt5 \leq 2237$, the number $\Phi_0(\Delta) + 1000 \sqrt5 \; \Phi_1(\Delta)$ lies between the values of \lean{formQ 2236} and \lean{formQ 2237}, which are nonnegative by (C4) (\lean{dataQ\_ok}).
+
+With $\sum_{i<j} f(t^P_{ij}) = \sum_{i<j} f(t^Q_{ij}) = \tfrac{45}{2}$, Theorem \ref{thm:local} gives the local theorems at the two minimizers (\lean{local\_P}, \lean{local\_Q}): let $x$ be a configuration of ten unit vectors of $\R^4$, and let $t^*$ be one of the tables $t^P$ and $t^Q$. Then
+\begin{equation}\label{eq:localPQ}
+\sum_{i<j} \big( t_{ij} - t^*_{ij} \big)^2 \leq \frac{1}{45000} \qquad \text{implies} \qquad E(x) \;\geq\; \frac{45}{2} + \frac{1}{200} \sum_{i<j} \big( t_{ij} - t^*_{ij} \big)^2 .
+\end{equation}
+
+\subsection{The lower bound}\label{sec:lower}
+
+(A9) Let $x$ be a configuration of ten distinct points of $\Sph^3$ with $E(x) \leq \tfrac{45}{2}$. By (C1) it is separated. By Lemma \ref{lma:cover} a relabelling of it lies in one of the $82$ cells, and the energy does not depend on the labelling. By (C2) this cell is P or Q. In the cell P, Lemma \ref{lma:cellP} gives a further relabelling for which the hypothesis of \eqref{eq:localPQ} holds with $t^* = t^P$. In the cell Q the deep pairs are the edges of the graph $C_5C_5$, and Lemma \ref{lma:cellQ} gives the hypothesis of \eqref{eq:localPQ} with $t^* = t^Q$. In both cases \eqref{eq:localPQ} and $E(x) \leq \tfrac{45}{2}$ show that $E(x) = \tfrac{45}{2}$ and that the sum of the squares vanishes: after a relabelling, the configuration has the inner products of $P^*$ or those of $Q^*$ (\lean{minimum\_cases}, \file{LeanCode/S3N10/Equality.lean}). A configuration with $E(x) > \tfrac{45}{2}$ needs no argument.
+
+\subsection{The case of equality}\label{sec:equality}
+
+\begin{lemma}[Rigidity of a tight frame, (A10)]\label{lma:rigid}
+Let $A$ and $X$ be real matrices of order $10 \times 4$ with $A^T A = \tfrac52$ and $X X^T = A A^T$. Then $U = \tfrac25 \, X^T A$ is an orthogonal matrix, and $X = A \, U^T$: every row of $X$ is the image of the corresponding row of $A$ under $U$.
+\end{lemma}
+
+For the proof let $W = A^T X$. Then $X W^T = X X^T A = A A^T A = \tfrac52 A$ and $W W^T = A^T X W^T = \tfrac{25}{4}$, so that $U = \tfrac25 W^T$ satisfies $U^T U = 1$. The matrix $Z = X - \tfrac25 A W$ satisfies
+$$
+Z Z^T = X X^T - \tfrac25 X W^T A^T - \tfrac25 A W X^T + \tfrac{4}{25} A W W^T A^T = 0 ,
+$$
+hence $Z = 0$ (\lean{congruent\_of\_gram}, \file{LeanCode/S3N10/Config.lean}). By (A1) the lemma applies to the tight frames $P^*$ and $Q^*$: a configuration of points of the unit sphere which has, after a relabelling, the inner products $t^P_{ij}$ arises from $P^*$ by an orthogonal map and a relabelling, and a configuration with the inner products $t^Q_{ij}$ arises from $Q^*$ in this way (\lean{congruent\_Pstar\_of\_inner}, \lean{congruent\_Qstar\_of\_inner}).
+
+\subsection{The end of the proof}
+
+The statements (A1), (A9) and (A10) give Theorem \ref{thm:harmonic10} in coordinates from the statements (C2), (C3) and (C4) of the certificates (\lean{harmonic10\_of}); (C1) is used in (A9). The module \file{Certificates/Theorem/Harmonic10.lean} supplies (C2), (C3) and (C4) and states \lean{N10Cert.harmonic10}. Conversely, a configuration $x_i = U p_{\sigma(i)}$ or $x_i = U q_{\sigma(i)}$ has the energy $\tfrac{45}{2}$, since an orthogonal map preserves the distances and the energy does not depend on the labelling; this direction of the equivalence is proved in \file{Showcase_WithProofs.lean}.
+
+\section{The proof in Lean}\label{sec:lean}
+
+The project uses Lean 4.33.0 and Mathlib. Apart from the statement file \file{Showcase.lean}, which has \lean{sorry} in the place of the proof, no file uses \lean{native\_decide}, \lean{sorry} or an additional axiom; the kernel of Lean evaluates the checkers on the certificates by \lean{decide +kernel}. Table \ref{tab:lean} lists the parts.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}p{0.51\textwidth}p{0.43\textwidth}@{}}
+\toprule
+files & contents \\
+\midrule
+\file{Showcase.lean} & the statement of Theorem \ref{thm:harmonic10} with Mathlib alone \\
+\file{Showcase_WithProofs.lean} & the same statement with its proof \\
+\file{LeanCode/S3N10/Statement.lean} & \lean{S3N10.Harmonic10}, the theorem in coordinates \\
+\file{LeanCode/S3N10/Separation.lean} & (C1) \\
+\file{LeanCode/S3N10/Kernel.lean} & the checker of the cells: the program of the slack, the checks of a pattern, of a certificate and of the labels \\
+\file{LeanCode/S3N10/Hom.lean}, \file{Reading.lean}, \file{Tree.lean}, \file{Slack.lean} & soundness of the checker: the readings of the program, the trees, the slack as a function of the inner products \\
+\file{LeanCode/S3N10/Typed.lean}, \file{Cell.lean} & Theorem \ref{thm:typed} and the bound of a certificate \\
+\file{LeanCode/S3N10/GraphCode.lean}, \file{DeepCodes.lean}, \file{Spec.lean} & the cells and the list of the $77$ graphs; (A5) \\
+\file{LeanCode/S3N10/GraphKernel.lean}, \file{GraphData.lean}, \file{Graphs.lean} & (A3): the checker of the tables of graphs, the tables, and the two classifications \\
+\file{LeanCode/S3N10/Cover.lean} & (A2), (A4) \\
+\file{LeanCode/S3N10/CellP.lean}, \file{CellQ.lean} & (A6), (A7) \\
+\file{LeanCode/S3N10/QuadKernel.lean}, \file{QuadSound.lean}, \file{LocalForms.lean} & the structured forms of (C4) and their link to the checker of positive definiteness \\
+\file{LeanCode/S3N10/LocalMatrix.lean}, \file{LocalP.lean}, \file{LocalQ.lean} & (A8) \\
+\file{LeanCode/S3N10/Basic.lean}, \file{Tables.lean}, \file{Config.lean}, \file{Equality.lean} & (A1), (A9), (A10) \\
+\file{LeanCode/CAP/}, \file{LeanCode/N14/} & the general library: packed numbers, Bernstein arrays, trees of bisections, the kernels of the three-point bound, the linear programming bound, the checker of positive definiteness \\
+\file{Certificates/Cell*/} & the certificates of the $82$ cells \\
+\file{Certificates/Local/} & the certificates of the three quadratic forms \\
+\file{Certificates/Theorem/Harmonic10.lean} & \lean{N10Cert.harmonic10} and the statements (C2), (C3), (C4) \\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The parts of the proof in Lean.}\label{tab:lean}
+\end{table}
+
+The certificates of the cells are those of a computer-assisted proof of Theorem \ref{thm:harmonic10}, whose checker bisects boxes in floating-point arithmetic with outward rounding. For the kernel of Lean the subdivision was repeated with integers. The local argument of that proof, a general theorem on critical configurations with a Schur complement, is replaced here by Theorem \ref{thm:local}. Its argument in the cell Q, which finds the two cycles from the inertia of matrices, is replaced by the statement of Lemma \ref{lma:cover} on the deep pairs, and its enumerations of graphs by the tables of Section \ref{sec:graphs}.
+
+\end{document}

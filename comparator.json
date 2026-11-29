@@ -1,0 +1,24 @@
+{
+  "challenge_module": "Showcase",
+  "solution_module": "Showcase_WithProofs",
+  "theorem_names": [
+    "Harmonic10S3.harmonic_energy_10_points_S3"
+  ],
+  "definition_names": [
+    "Harmonic10S3.Point",
+    "Harmonic10S3.IsConfiguration",
+    "Harmonic10S3.E",
+    "Harmonic10S3.Congruent",
+    "Harmonic10S3.AreTheMinimizers",
+    "Harmonic10S3.simplexVertex",
+    "Harmonic10S3.edgePoint",
+    "Harmonic10S3.P",
+    "Harmonic10S3.Q"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
