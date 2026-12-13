@@ -1,5 +1,7 @@
 # The minimal harmonic energy of 10 points on S³
 
+> This repository is part of the ongoing project **Lean Verification and Computer-Assisted Proofs in Geometry**, led by Henry Cohn, Javier Gómez-Serrano, Liudmyla Kryvonos, Lukas Liehr, and Mitchell A. Taylor. The project homepage [lean-geometry.com](https://lean-geometry.com) provides links to various other repositories associated with the project.
+
 This repository contains a Lean 4 formalization of the solution to the minimization problem of the harmonic energy of
 $N=10$ points on the sphere $S^3$. The main theorem says that the harmonic energy has exactly two
 minimizers, up to orthogonal transformations and relabelling of the points: the Petersen
